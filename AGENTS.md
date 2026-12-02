@@ -54,3 +54,7 @@ Repo: `BlidaServices/searchqa` (public). Local copy at `~/mshmsdin`; `origin` = 
 ## Background reference (DB / pipeline — not part of this repo)
 
 The original repo also carries the captions database (`database/youtube_captions.db`, SQLite + FTS5) and the scraping pipeline. It is not present here; don't fetch or rebuild it. The app imports a `captions.db` on-device (see `CaptionRepository.kt`, `DB_NAME`).
+
+**Mounted copy on this phone** (for reference only — do not modify or commit):
+- `/storage/emulated/0/Download/database/captions.db`  (2.3 GB, seen at `~/storage/downloads/database/captions.db`)
+- `/storage/emulated/0/Download/database/youtube_captions.db` (1.8 GB)
