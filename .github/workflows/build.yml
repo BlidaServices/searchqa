@@ -19,10 +19,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Decode stable debug keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/searchqa-debug.keystore"
+          else
+            echo "DEBUG_KEYSTORE_B64 secret is missing; falling back to the ephemeral debug key" >&2
+          fi
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build debug APK
+        env:
+          DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_B64 != '' && format('{0}/searchqa-debug.keystore', runner.temp) || '' }}
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact

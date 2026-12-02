@@ -9,3 +9,7 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Local signing material
+.secrets/
+*.keystore

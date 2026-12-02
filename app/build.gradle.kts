@@ -32,9 +32,25 @@ android {
                 keyPassword = localProperties.getProperty("keyPassword")
             }
         }
+
+        // Stable debug key supplied by CI (see .github/workflows/build.yml).
+        // Without it AGP generates a fresh debug keystore on every runner, so
+        // builds cannot update each other (INSTALL_FAILED_UPDATE_INCOMPATIBLE).
+        val debugStorePath = System.getenv("DEBUG_KEYSTORE")
+        if (!debugStorePath.isNullOrBlank()) {
+            create("debugFixed") {
+                storeFile = file(debugStorePath)
+                storePassword = System.getenv("DEBUG_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("DEBUG_KEY_ALIAS")
+                keyPassword = System.getenv("DEBUG_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfigs.findByName("debugFixed")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
