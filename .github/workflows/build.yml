@@ -60,7 +60,7 @@ jobs:
       # Requires the repository secret NTFY_TOPIC (the topic name subscribed to
       # in the ntfy app). Skipped silently when the secret is missing.
       - name: Notify ntfy (success)
-        if: success() && github.event_name == 'push'
+        if: success() && contains(fromJSON('["push","workflow_dispatch"]'), github.event_name)
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_SERVER: ${{ vars.NTFY_SERVER || 'https://ntfy.sh' }}
@@ -85,7 +85,7 @@ jobs:
                 --data-binary @-
 
       - name: Notify ntfy (failure)
-        if: failure() && github.event_name == 'push'
+        if: failure() && contains(fromJSON('["push","workflow_dispatch"]'), github.event_name)
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_SERVER: ${{ vars.NTFY_SERVER || 'https://ntfy.sh' }}
