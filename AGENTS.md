@@ -18,9 +18,15 @@ Repo: `BlidaServices/searchqa` (public). Local copy at `~/mshmsdin`; `origin` = 
    - If it's missing or stale, upload the artifact from that run:
      `gh run download <run-id> -R BlidaServices/searchqa -n app-debug -D /data/data/com.termux/files/usr/tmp/searchqa-apk`
      `gh release upload latest /data/data/com.termux/files/usr/tmp/searchqa-apk/app-debug.apk --clobber -R BlidaServices/searchqa`
-6. **Send exactly one notification** when the build finishes, with the direct link:
-   `scripts/notify.sh "اكتمل البناء ✅" "النسخة جاهزة — اضغط للتحميل" "https://github.com/BlidaServices/searchqa/releases/download/latest/app-debug.apk"`
-   - On failure: `scripts/notify.sh "فشل البناء ❌" "..." "<run url>"`.
+6. **The notification is sent by CI to ntfy** (see below) once the APK is on the release; don't send a duplicate Termux notification unless the user asks. The link is always:
+   `https://github.com/BlidaServices/searchqa/releases/download/latest/app-debug.apk`
+
+## Notifications (ntfy.sh)
+
+- `.github/workflows/build.yml` posts to the ntfy topic stored in the repo secret `NTFY_TOPIC` after a successful push build (and a failure message with priority 5 when the build fails).
+- Server defaults to `https://ntfy.sh`; override with the repository variable `NTFY_SERVER` if self-hosting.
+- The topic is random and private-ish (public server): subscribe to `https://ntfy.sh/<NTFY_TOPIC>` in the ntfy Android app. Store it locally in `.secrets/ntfy-topic.txt` (gitignored).
+- Optional local fallback: `scripts/notify.sh` (Termux:API) for on-device alerts.
 
 ## Hard rules
 
@@ -32,7 +38,7 @@ Repo: `BlidaServices/searchqa` (public). Local copy at `~/mshmsdin`; `origin` = 
 
 ## Build & signing facts (this repo)
 
-- Workflow: `.github/workflows/build.yml` — JDK 17, `./gradlew :app:assembleDebug`, uploads `app-debug.apk`, publishes release `latest` on push.
+- Workflow: `.github/workflows/build.yml` — JDK 17, `./gradlew :app:assembleDebug`, uploads `app-debug.apk`, publishes release `latest` on push, then notifies ntfy.
 - Stable signing: CI uses a fixed debug keystore from repo secrets (`DEBUG_KEYSTORE_B64`, `DEBUG_KEYSTORE_PASSWORD`, `DEBUG_KEY_ALIAS`, `DEBUG_KEY_PASSWORD`), decoded to `$RUNNER_TEMP/searchqa-debug.keystore` and passed as `DEBUG_KEYSTORE` env var (read in `app/build.gradle.kts`, `signingConfigs.debugFixed`). This keeps the signature stable so builds can update each other. Secret material lives in `.secrets/` locally and is gitignored — never commit or print it.
 - `local.properties` holds `sdk.dir` and optional release signing keys — never commit/echo.
 - `gradle/cachedVersions.json` pins dependency versions via `eachDependency`; edit it, not only `libs.versions.toml`. `repositoriesMode = FAIL_ON_PROJECT_REPOS`. `gradle.properties` disables daemon/parallel/caching.

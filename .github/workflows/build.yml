@@ -55,3 +55,54 @@ jobs:
           name: CaptionSearch debug
           files: app/build/outputs/apk/debug/app-debug.apk
           generate_release_notes: false
+
+      # Push notification to the ntfy.sh app once the APK is on the release.
+      # Requires the repository secret NTFY_TOPIC (the topic name subscribed to
+      # in the ntfy app). Skipped silently when the secret is missing.
+      - name: Notify ntfy (success)
+        if: success() && github.event_name == 'push'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_SERVER: ${{ vars.NTFY_SERVER || 'https://ntfy.sh' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NTFY_TOPIC:-}" ]; then
+            echo "NTFY_TOPIC secret is not set; skipping notification"
+            exit 0
+          fi
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/app-debug.apk"
+          sha="${GITHUB_SHA:0:7}"
+          jq -n --arg topic "$NTFY_TOPIC" --arg sha "$sha" --arg url "$url" \
+            '{topic:$topic,
+              title:"اكتمل البناء ✅",
+              message:("نسخة searchqa جاهزة (" + $sha + ")"),
+              priority:4,
+              tags:["white_check_mark"],
+              click:$url,
+              actions:[{action:"view",label:"تحميل APK",url:$url}]}' \
+            | curl -fsS -X POST "$NTFY_SERVER" \
+                -H 'Content-Type: application/json; charset=utf-8' \
+                --data-binary @-
+
+      - name: Notify ntfy (failure)
+        if: failure() && github.event_name == 'push'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_SERVER: ${{ vars.NTFY_SERVER || 'https://ntfy.sh' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NTFY_TOPIC:-}" ]; then
+            echo "NTFY_TOPIC secret is not set; skipping notification"
+            exit 0
+          fi
+          url="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          jq -n --arg topic "$NTFY_TOPIC" --arg url "$url" --arg sha "${GITHUB_SHA:0:7}" \
+            '{topic:$topic,
+              title:"فشل البناء ❌",
+              message:("الكوميت " + $sha + " — راجع السجل"),
+              priority:5,
+              tags:["x"],
+              click:$url}' \
+            | curl -fsS -X POST "$NTFY_SERVER" \
+                -H 'Content-Type: application/json; charset=utf-8' \
+                --data-binary @-
