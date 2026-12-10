@@ -781,7 +781,6 @@ fun SettingsSheet(
     currentFont: String,
     onFont: (String) -> Unit,
     onImport: () -> Unit,
-    onOpenAi: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -789,8 +788,6 @@ fun SettingsSheet(
             Text("الإعدادات", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
             Button(onClick = onImport, Modifier.fillMaxWidth()) { Text("استيراد قاعدة البيانات") }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onOpenAi, Modifier.fillMaxWidth()) { Text("استخراج SEO (Gemini / Duck.ai)") }
             Spacer(Modifier.height(14.dp))
             Text("شكل العرض", style = MaterialTheme.typography.titleSmall)
             Row {

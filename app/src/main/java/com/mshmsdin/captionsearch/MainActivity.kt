@@ -52,7 +52,6 @@ import com.mshmsdin.captionsearch.data.VideoTarget
 import com.mshmsdin.captionsearch.data.YouTubeIcons
 import com.mshmsdin.captionsearch.ui.theme.CaptionSearchTheme
 import com.mshmsdin.captionsearch.ui.theme.FONT_NAMES
-import com.mshmsdin.captionsearch.youtube.AiExtractSheet
 import com.mshmsdin.captionsearch.youtube.ChannelDetailView
 import com.mshmsdin.captionsearch.youtube.ChannelsView
 import com.mshmsdin.captionsearch.youtube.ChannelUiState
@@ -106,7 +105,6 @@ private fun CaptionAppRoot() {
     var searchFocus by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var showSettings by remember { mutableStateOf(false) }
-    var showAiExtract by remember { mutableStateOf(false) }
     var onboardingFinished by remember { mutableStateOf(prefs.getBoolean("onboarding_done", false)) }
     var onboardingStep by remember { mutableStateOf(if (onboardingFinished) 2 else 0) }
     var importDone by remember { mutableStateOf(false) }
@@ -292,11 +290,7 @@ private fun CaptionAppRoot() {
             SettingsSheet(style, { style = it }, theme, { theme = it }, font, { font = it;
                 prefs.edit().putString("font", font).apply() },
                 onImport = { importer.launch(arrayOf("*/*")) },
-                onOpenAi = { showSettings = false; showAiExtract = true },
                 onDismiss = { showSettings = false })
-        }
-        if (showAiExtract) {
-            AiExtractSheet(onDismiss = { showAiExtract = false })
         }
     }
 }
