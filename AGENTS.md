@@ -38,6 +38,20 @@ Repo: `BlidaServices/searchqa` (public). Local copy at `~/mshmsdin`; `origin` = 
 - Keep `AGENTS.md` and `.github/workflows/build.yml` in sync with any workflow change.
 - **Colab:** لا تستخدم `colab-exec` (أداة MCP) ولا أمر `colab exec` للتشغيل. استخدم Colab العادي (واجهة الويب/دفتر Colab) عندما يطلب المستخدم Colab.
 
+## DuckAI on Colab (tunnel for app)
+
+- ملفات جاهزة محليًا: `/storage/emulated/0/Download/duckai_colab_tunnel.py` و `/storage/emulated/0/Download/duckai_colab_tunnel.ipynb` (لا تحفظ أسرار البروكسي داخل git).
+- التشغيل يكون من Colab UI (خلية دفتر) أو من CLI بـ `colab` بدون `exec` للبقاء داخل سياسة عدم exec.
+- رابط التطبيق يكون `https://<trycloudflare>.trycloudflare.com/v1` (يتغير عند إعادة التشغيل).
+- لمتابعة الحالة داخل Termux بدون `exec`:
+  - `colab status --session duckai`
+  - `colab log --session duckai --lines 40`
+  - `colab url --session duckai`
+  - `colab ls --session duckai /content/duck_logs`
+  - `colab download --session duckai /content/cf.log $TMPDIR/cf_colab.log && tail -n 30 $TMPDIR/cf_colab.log`
+  - `colab download --session duckai /content/duck_logs/duck_8081.log $TMPDIR/duck_8081.log && tail -n 30 $TMPDIR/duck_8081.log`
+- إذا انقطع اتصال CLI قد يبقى tunnel شغال داخل VM؛ تحقق بـ curl على رابط `/v1/models`.
+
 ## Build & signing facts (this repo)
 
 - Workflow: `.github/workflows/build.yml` — JDK 17, `./gradlew :app:assembleDebug`, uploads `app-debug.apk`, publishes release `latest` on push, then notifies ntfy.
