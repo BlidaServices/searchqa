@@ -36,6 +36,7 @@ Repo: `BlidaServices/searchqa` (public). Local copy at `~/mshmsdin`; `origin` = 
 - Don't touch the database, pipeline scripts, or unrelated files: this repo is the Android app only.
 - **Never create `.bak`/backup copies of the DB or large files.** Work on the single target DB/file only; never create `*.bak_*` or duplicate copies.
 - Keep `AGENTS.md` and `.github/workflows/build.yml` in sync with any workflow change.
+- **Colab:** لا تستخدم `colab-exec` (أداة MCP) ولا أمر `colab exec` للتشغيل. استخدم Colab العادي (واجهة الويب/دفتر Colab) عندما يطلب المستخدم Colab.
 
 ## Build & signing facts (this repo)
 
