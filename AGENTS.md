@@ -36,14 +36,14 @@ Repo: `BlidaServices/searchqa` (public). Local copy at `~/mshmsdin`; `origin` = 
 - Don't touch the database, pipeline scripts, or unrelated files: this repo is the Android app only.
 - **Never create `.bak`/backup copies of the DB or large files.** Work on the single target DB/file only; never create `*.bak_*` or duplicate copies.
 - Keep `AGENTS.md` and `.github/workflows/build.yml` in sync with any workflow change.
-- **Colab:** لا تستخدم `colab-exec` (أداة MCP) ولا أمر `colab exec` للتشغيل. استخدم Colab العادي (واجهة الويب/دفتر Colab) عندما يطلب المستخدم Colab.
+- **Colab:** يمكن استخدام `colab` CLI (بما فيه `exec`) عند الحاجة، مع مراعاة أن تشغيل Colab قد يستهلك موارد/وقت.
 
 ## DuckAI on Colab (tunnel for app)
 
 - ملفات جاهزة محليًا: `/storage/emulated/0/Download/duckai_colab_tunnel.py` و `/storage/emulated/0/Download/duckai_colab_tunnel.ipynb` (لا تحفظ أسرار البروكسي داخل git).
-- التشغيل يكون من Colab UI (خلية دفتر) أو من CLI بـ `colab` بدون `exec` للبقاء داخل سياسة عدم exec.
+- يمكن التشغيل من Colab UI أو عبر `colab` CLI (بما فيه `exec` عند الحاجة).
 - رابط التطبيق يكون `https://<trycloudflare>.trycloudflare.com/v1` (يتغير عند إعادة التشغيل).
-- لمتابعة الحالة داخل Termux بدون `exec`:
+- أوامر متابعة مفيدة داخل Termux:
   - `colab status --session duckai`
   - `colab log --session duckai --lines 40`
   - `colab url --session duckai`
