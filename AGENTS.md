@@ -52,6 +52,22 @@ Repo: `BlidaServices/searchqa` (public). Local copy at `~/mshmsdin`; `origin` = 
   - `colab download --session duckai /content/duck_logs/duck_8081.log $TMPDIR/duck_8081.log && tail -n 30 $TMPDIR/duck_8081.log`
 - إذا انقطع اتصال CLI قد يبقى tunnel شغال داخل VM؛ تحقق بـ curl على رابط `/v1/models`.
 
+## DuckAI on GitHub Codespace (tunnel)
+
+- Codespace يستخدم لتشغيل `duckapi` + `cloudflared` وإعطاء رابط `/v1` مؤقت.
+- الرابط يتغير عند إعادة تشغيل tunnel. تحقق بالحالة: `curl -s -m 15 "<URL>/__status"`.
+- **مهلة الخمول (idle timeout):** الافتراضي غالبًا 30 دقيقة. عند توقف الـCodespace تُفقد العمليات ويجب إعادة التشغيل من الصفر.
+- **تغيير المهلة (الطريقة الصحيحة):**
+  - من إعدادات GitHub (للمستقبل): https://github.com/settings/codespaces -> غيّر **Default idle timeout** (5 إلى 240 دقيقة).
+  - عند إنشاء Codespace جديد (مضمون): `gh codespace create --repo OWNER/REPO --idle-timeout 180m`
+  - ملاحظة: `PATCH /user/codespaces/{name}` لا يغيّر `idle_timeout_minutes` (الحقل قراءة فقط فعليًا هناك)، و`gh codespace edit` لا يدعم المهلة. لذلك لا يمكن تعديل مهلة Codespace قائم بهذه الطريقة.
+- **إبقاء Codespace نشطًا مؤقتًا (بدون cron):** شغّل ping دوري أثناء الجلسة فقط:
+  ```bash
+  while true; do gh codespace ssh -c <codespace_name> -- echo ping >/dev/null 2>&1; sleep 300; done
+  ```
+  أوقفه عند الانتهاء؛ إبقاءه يعمل يستهلك ساعات Codespaces.
+- **إعادة تشغيل سريعة للرابط:** إذا كان Codespace شغالًا والـbackends سليمة، أعد تشغيل `cloudflared` فقط للحصول على رابط جديد بسرعة. إذا توقف Codespace/الـproxy، أعد التشغيل الكامل (أبطأ لأنه يعيد فحص backends/proxies).
+
 ## Build & signing facts (this repo)
 
 - Workflow: `.github/workflows/build.yml` — JDK 17, `./gradlew :app:assembleDebug`, uploads `app-debug.apk`, publishes release `latest` on push, then notifies ntfy.
