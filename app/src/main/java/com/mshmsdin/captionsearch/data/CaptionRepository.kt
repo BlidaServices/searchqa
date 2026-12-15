@@ -703,6 +703,44 @@ class CaptionRepository(private val context: Context) {
         if (query.isBlank()) return emptyList()
         val like = "%$query%"
         val thumb = if (hasThumbImage) "v.thumb_image" else "NULL"
+        val hasTimed = tableExists(c, "timed_seo_items")
+        val hasCueItem = tableExists(c, "cue_item")
+        val hasTimedFts = tableExists(c, "timed_seo_items_fts")
+        val answerExpr = if (hasCueItem) {
+            "COALESCE((SELECT group_concat(x.text,' ') FROM (SELECT c2.text as text FROM cue_item ci JOIN cues c2 ON c2.rowid=ci.cue_rowid WHERE ci.item_id=t.id ORDER BY c2.rowid LIMIT 3) x),'')"
+        } else {
+            "''"
+        }
+        if (hasTimed) {
+            val sqlFts = "SELECT t.id,t.video_id,t.start_time,t.text,$answerExpr,v.title," +
+                "COALESCE(ch.title,''),$thumb FROM timed_seo_items_fts f " +
+                "JOIN timed_seo_items t ON t.id=f.rowid " +
+                "JOIN videos v ON v.id=t.video_id " +
+                "LEFT JOIN channels ch ON ch.channel_id=v.channel_id " +
+                "WHERE timed_seo_items_fts MATCH ? ORDER BY t.id LIMIT ?"
+            if (hasTimedFts) {
+                val rows = runCatching {
+                    c.prepareStatement(sqlFts).use { ps ->
+                        ps.setString(1, toMatch(query)); ps.setInt(2, limit)
+                        ps.executeQuery().use { rs -> readQuestionCards(rs) }
+                    }
+                }.getOrNull()
+                if (rows != null) return rows
+            }
+            val sqlLike = "SELECT t.id,t.video_id,t.start_time,t.text,$answerExpr,v.title," +
+                "COALESCE(ch.title,''),$thumb FROM timed_seo_items t " +
+                "JOIN videos v ON v.id=t.video_id " +
+                "LEFT JOIN channels ch ON ch.channel_id=v.channel_id " +
+                "WHERE t.text LIKE ? OR v.title LIKE ? ORDER BY t.id LIMIT ?"
+            val rows = runCatching {
+                c.prepareStatement(sqlLike).use { ps ->
+                    ps.setString(1, like); ps.setString(2, like); ps.setInt(3, limit)
+                    ps.executeQuery().use { rs -> readQuestionCards(rs) }
+                }
+            }.getOrDefault(emptyList())
+            if (rows.isNotEmpty() || !tableExists(c, "seo_answer")) return rows
+        }
+        if (!tableExists(c, "seo_answer")) return emptyList()
         return runCatching {
             c.prepareStatement(
                 "SELECT a.rowid,a.video_id,a.start,a.question,a.answer,v.title," +
@@ -714,18 +752,20 @@ class CaptionRepository(private val context: Context) {
             ).use { ps ->
                 ps.setString(1, like); ps.setString(2, like)
                 ps.setString(3, like); ps.setInt(4, limit)
-                ps.executeQuery().use { rs ->
-                    buildList {
-                        while (rs.next()) add(QuestionCard(
-                            rowId = rs.getLong(1), videoId = rs.getString(2) ?: "",
-                            start = rs.getString(3) ?: "", question = rs.getString(4) ?: "",
-                            answer = rs.getString(5) ?: "", title = rs.getString(6) ?: "",
-                            channel = rs.getString(7) ?: "", thumb = rs.getBytes(8)
-                        ))
-                    }
-                }
+                ps.executeQuery().use { rs -> readQuestionCards(rs) }
             }
         }.getOrDefault(emptyList())
+    }
+
+    private fun readQuestionCards(rs: ResultSet): List<QuestionCard> {
+        return buildList {
+            while (rs.next()) add(QuestionCard(
+                rowId = rs.getLong(1), videoId = rs.getString(2) ?: "",
+                start = rs.getString(3) ?: "", question = rs.getString(4) ?: "",
+                answer = rs.getString(5) ?: "", title = rs.getString(6) ?: "",
+                channel = rs.getString(7) ?: "", thumb = rs.getBytes(8)
+            ))
+        }
     }
 
     private data class NodeRec(
