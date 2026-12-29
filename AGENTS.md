@@ -37,6 +37,7 @@ Repo: `BlidaServices/searchqa` (public). Local copy at `~/mshmsdin`; `origin` = 
 - **Never create `.bak`/backup copies of the DB or large files.** Work on the single target DB/file only; never create `*.bak_*` or duplicate copies.
 - Keep `AGENTS.md` and `.github/workflows/build.yml` in sync with any workflow change.
 - **Colab:** يمكن استخدام `colab` CLI (بما فيه `exec`) عند الحاجة، مع مراعاة أن تشغيل Colab قد يستهلك موارد/وقت.
+- **لا تستخدم البروكسي على الهاتف أبدًا (ولا تشغّل `duckapi` محليًا مع `--proxy`).** استخدم البروكسي فقط داخل `duckapi` على Codespace/بيئة بعيدة عند الحاجة. لا تحفظ بيانات اعتماد البروكسي في git ولا تطبعها/تسجّلها؛ إن لزم ملف مؤقت فاجعله خارج المستودع وبصلاحية مقيدة واحذفه بعد الاستخدام.
 
 ## DuckAI on Colab (tunnel for app)
 
